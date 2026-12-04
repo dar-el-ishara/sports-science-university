@@ -41,6 +41,19 @@ ul{padding-inline-start:20px}li{margin:3px 0}
 .flash{min-height:150px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .tag{font-size:.8rem;color:var(--gold)}
 small{color:var(--mu)}
+
+/* التمارين: رسم متحرك وخطوات مرقّمة */
+.exanim{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(120% 120% at 50% 10%,#1b2b57,#0e1730);border:1px solid var(--line)}
+.exanim .exsvg{display:block;width:100%;height:auto}
+.exphase{position:absolute;inset-inline-start:10px;inset-block-start:10px;display:flex;align-items:center;gap:8px;background:#0a1228cc;border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 6px;max-width:calc(100% - 20px)}
+.exnum{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:99px;background:linear-gradient(90deg,var(--org),var(--gold));color:#1a1200;font-weight:900;font-size:.9rem}
+.exphase span:last-child{font-size:.82rem;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exctl{margin-top:8px}
+.exstep{border-inline-start:3px solid transparent;padding:6px 10px;border-radius:10px;margin:6px 0;transition:background .25s,border-color .25s}
+.exstep.on{background:#1d2f5e;border-inline-start-color:var(--org)}
+.exstep .exn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--gold);font-size:.8rem;font-weight:800;margin-inline-end:6px}
+.exstep.on .exn{background:linear-gradient(90deg,var(--org),var(--gold));color:#1a1200;border-color:transparent}
+.exstep p{margin:.3em 0 0;font-size:.94rem;color:var(--tx)}
 </style>
 </head><body>
 <div id="app"></div>
@@ -3477,6 +3490,280 @@ window.SSU_LESSONS.sort(function(a,b){return a.college===b.college?a.order-b.ord
 (function(){var rows=[["atrium", "أذين", "Atrium", "أتريوم", "حجرة استقبال علوية في القلب تدفع الدم إلى البطين.", "L14"], ["ventricle", "بطين", "Ventricle", "فنتريكل", "حجرة ضخ سفلية تدفع الدم إلى الدورة الدموية.", "L14"], ["myocardium", "عضلة القلب", "Myocardium", "مايوكارديوم", "الطبقة الوسطى السميكة من جدار القلب، وانقباضها يضخ الدم.", "L14"], ["pulmonary-circuit", "الدورة الرئوية", "Pulmonary Circuit", "بلمونري سيركت", "تنقل الدم من القلب إلى الرئتين وإليه لتبادل الغازات.", "L14"], ["systemic-circuit", "الدورة الجهازية", "Systemic Circuit", "سيستيميك سيركت", "تنقل الدم إلى باقي الجسم.", "L14"], ["tricuspid-valve", "الصمام ثلاثي الشرفات", "Tricuspid Valve", "ترايكسبد", "صمام بين الأذين الأيمن والبطين الأيمن.", "L14"], ["cardiac-output", "النتاج القلبي", "Cardiac Output", "كارديك أوتبوت", "كمية الدم التي يضخها كل بطين في الدقيقة: HR × SV.", "L15"], ["stroke-volume", "حجم الضربة", "Stroke Volume", "ستروك فوليوم", "كمية الدم التي يضخها البطين في الانقباضة الواحدة (EDV − ESV).", "L15"], ["ejection-fraction", "الكسر القذفي", "Ejection Fraction", "إجكشن فراكشن", "نسبة SV إلى EDV، بين 55 و70% تقريبًا حسب المصدر.", "L15"], ["preload", "الحمل المسبق", "Preload", "بريلود", "تمدد البطين قبل الانقباض، ويعادل EDV.", "L15"], ["contractility", "الانقباضية", "Contractility", "كونتراكتيليتي", "قوة انقباض عضلة القلب.", "L15"], ["afterload", "الحمل اللاحق", "Afterload", "أفترلود", "التوتر الذي يولده البطين للضخ ضد مقاومة الأوعية.", "L15"], ["vagus", "العصب المبهم", "Vagus Nerve", "فيغس", "العصب القحفي X الذي ينقل التنبيه نظير السمبثاوي ويخفض نشاط القلب.", "L15"], ["boyle-law", "قانون بويل", "Boyle's Law", "بويلز لو", "في الغاز، يزداد الضغط عند نقصان الحجم.", "L16"], ["tidal-volume", "الحجم المدّي", "Tidal Volume", "تايدل فوليوم", "الهواء الداخل في التنفس الهادئ، نحو 500 مل.", "L16"], ["residual-volume", "الحجم المتبقي", "Residual Volume", "ريزيدوال فوليوم", "الهواء الباقي في الرئتين بعد أقصى زفير.", "L16"], ["erv", "حجم الزفير الاحتياطي", "Expiratory Reserve Volume", "إكسبيراتوري ريزيرف", "الهواء الذي يمكن إخراجه بقوة بعد الزفير الطبيعي.", "L16"], ["irv", "حجم الشهيق الاحتياطي", "Inspiratory Reserve Volume", "إنسبيراتوري ريزيرف", "الهواء الإضافي عند شهيق عميق بعد الحجم المدّي.", "L16"], ["eupnea", "تنفس هادئ", "Eupnea", "يوبنيا", "التنفس في الراحة بلا تفكير.", "L16"], ["hyperpnea", "تنفس قسري", "Hyperpnea", "هايبرنيا", "تنفس يحدث أثناء التمرين بانقباض عضلي في الشهيق والزفير.", "L16"], ["surfactant", "المادة الفعالة سطحيًا", "Pulmonary Surfactant", "سيرفاكتانت", "تقلل التوتر السطحي في الحويصلات.", "L16"], ["partial-pressure", "الضغط الجزئي", "Partial Pressure", "بارشال بريشر", "القوة التي يبذلها غاز واحد في خليط غازات.", "L17"], ["henry-law", "قانون هنري", "Henry's Law", "هنريز لو", "تركيز الغاز في السائل يتناسب مع ذوبانيته وضغطه الجزئي.", "L17"], ["respiratory-membrane", "الغشاء التنفسي", "Respiratory Membrane", "ريسبيراتوري ممبرين", "موضع التقاء جدار الحويصلة والشعيرة حيث تنتقل الغازات.", "L17"], ["alveolar-air", "هواء الحويصلات", "Alveolar Air", "ألفيولار إير", "هواء الحويصلات؛ تركيبه يختلف عن هواء الجو.", "L17"]];
 rows.forEach(function(r){window.SSU_GLOSSARY.push({id:r[0],ar:r[1],en:r[2],pron:r[3],def:r[4],lesson:r[5]})});})();
 </script>
+<script>/* محرك رسم وتحريك الشكل الآدمي داخل التطبيق.
+   كل تمرين = أوضاع مرقّمة، والمحرك يحرّك المفاصل بينها بحركة سلسة (لا صور، لا شبكة).
+   كل شيء SVG محلي: يعمل دون اتصال، بلا نص إنجليزي، بلا لون أخضر. */
+(function(){
+var D=Math.PI/180;
+var LT=62, LTH=46, LSH=46, LUA=34, LFA=32, LN=13, HR=12, GROUND=262;
+
+function ikLeg(hip,target,flip){
+  var dx=target[0]-hip[0], dy=target[1]-hip[1];
+  var d=Math.sqrt(dx*dx+dy*dy);
+  var dmin=Math.abs(LTH-LSH)+2, dmax=LTH+LSH-2;
+  if(d<dmin)d=dmin; if(d>dmax)d=dmax;
+  var phi=Math.atan2(dx,dy);
+  var cosA=(LTH*LTH+d*d-LSH*LSH)/(2*LTH*d);
+  cosA=Math.max(-1,Math.min(1,cosA));
+  var alpha=Math.acos(cosA);
+  var th=phi+(flip?-alpha:alpha);
+  var knee=[hip[0]+LTH*Math.sin(th),hip[1]+LTH*Math.cos(th)];
+  var ank=[hip[0]+d*Math.sin(phi),hip[1]+d*Math.cos(phi)];
+  return [knee,ank];
+}
+function armPts(sh,au,al){
+  var el=[sh[0]+LUA*Math.sin(au*D),sh[1]+LUA*Math.cos(au*D)];
+  var ha=[el[0]+LFA*Math.sin((au+al)*D),el[1]+LFA*Math.cos((au+al)*D)];
+  return [el,ha];
+}
+
+function rig(p){
+  var hip=[p.hx,p.hy];
+  var sh=[hip[0]+LT*Math.sin(p.t*D),hip[1]-LT*Math.cos(p.t*D)];
+  var A=ikLeg(hip,p.ankA,false), B=ikLeg(hip,p.ankB||p.ankA,true);
+  var arA=armPts(sh,p.au,p.al), arB=armPts(sh,p.au2===undefined?p.au:p.au2,p.al2===undefined?p.al:p.al2);
+  var hd=[sh[0]+(LN+HR)*Math.sin(p.t*D),sh[1]-(LN+HR)*Math.cos(p.t*D)];
+  return {hip:hip,sh:sh,kneeA:A[0],ankA:A[1],kneeB:B[0],ankB:B[1],elA:arA[0],haA:arA[1],elB:arB[0],haB:arB[1],hd:hd};
+}
+function P(x,y){return (Math.round(x*10)/10)+","+(Math.round(y*10)/10)}
+
+function svgShell(){
+  return '<svg class="exsvg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true">'+
+  '<defs><linearGradient id="exg" gradientUnits="userSpaceOnUse" x1="120" y1="60" x2="300" y2="290">'+
+  '<stop offset="0" stop-color="#ffc266"/><stop offset="0.45" stop-color="#ff8a3d"/><stop offset="1" stop-color="#d92f27"/></linearGradient></defs>'+
+  '<line x1="26" y1="'+GROUND+'" x2="374" y2="'+GROUND+'" stroke="#2b3f6e" stroke-width="3" stroke-linecap="round"/>'+
+  '<ellipse id="ex_sh" cx="200" cy="'+(GROUND+3)+'" rx="66" ry="7" fill="#0a1228" opacity="0.5"/>'+
+  '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+  '<polyline id="ex_footB" stroke="#a8331c" stroke-width="11"/>'+
+  '<polyline id="ex_legB" stroke="#a8331c" stroke-width="15"/>'+
+  '<polyline id="ex_armB" stroke="#a8331c" stroke-width="12"/>'+
+  '<polyline id="ex_torso" stroke="url(#exg)" stroke-width="21"/>'+
+  '<polyline id="ex_legA" stroke="url(#exg)" stroke-width="16"/>'+
+  '<polyline id="ex_footA" stroke="url(#exg)" stroke-width="12"/>'+
+  '<polyline id="ex_armA" stroke="url(#exg)" stroke-width="13"/>'+
+  '</g>'+
+  '<circle id="ex_head" r="'+HR+'" fill="#f4f6fb" stroke="#ff8a3d" stroke-width="3"/>'+
+  '<circle id="ex_j1" r="3.4" fill="#f5b942"/><circle id="ex_j2" r="3.4" fill="#f5b942"/>'+
+  '</svg>';
+}
+
+function draw(svg,p){
+  var r=rig(p), q=function(s){return svg.querySelector(s)};
+  var toeA=[r.ankA[0]+17,Math.min(GROUND,r.ankA[1]+5)], toeB=[r.ankB[0]+17,Math.min(GROUND,r.ankB[1]+5)];
+  q("#ex_legB").setAttribute("points",P(r.hip[0],r.hip[1])+" "+P(r.kneeB[0],r.kneeB[1])+" "+P(r.ankB[0],r.ankB[1]));
+  q("#ex_footB").setAttribute("points",P(r.ankB[0],r.ankB[1])+" "+P(toeB[0],toeB[1]));
+  q("#ex_legA").setAttribute("points",P(r.hip[0],r.hip[1])+" "+P(r.kneeA[0],r.kneeA[1])+" "+P(r.ankA[0],r.ankA[1]));
+  q("#ex_footA").setAttribute("points",P(r.ankA[0],r.ankA[1])+" "+P(toeA[0],toeA[1]));
+  q("#ex_armB").setAttribute("points",P(r.sh[0],r.sh[1])+" "+P(r.elB[0],r.elB[1])+" "+P(r.haB[0],r.haB[1]));
+  q("#ex_armA").setAttribute("points",P(r.sh[0],r.sh[1])+" "+P(r.elA[0],r.elA[1])+" "+P(r.haA[0],r.haA[1]));
+  q("#ex_torso").setAttribute("points",P(r.hip[0],r.hip[1])+" "+P(r.sh[0],r.sh[1]));
+  q("#ex_head").setAttribute("cx",r.hd[0]);q("#ex_head").setAttribute("cy",r.hd[1]);
+  q("#ex_j1").setAttribute("cx",r.kneeA[0]);q("#ex_j1").setAttribute("cy",r.kneeA[1]);
+  q("#ex_j2").setAttribute("cx",r.sh[0]);q("#ex_j2").setAttribute("cy",r.sh[1]);
+  var sh=q("#ex_sh"), mx=(r.ankA[0]+r.ankB[0])/2;
+  sh.setAttribute("cx",mx);
+}
+
+function lerp(a,b,t){return a+(b-a)*t}
+function ease(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function mixPose(a,b,t){
+  var o={};for(var k in a){o[k]=a[k]}
+  ["hx","hy","t","au","al","au2","al2"].forEach(function(k){if(a[k]!==undefined&&b[k]!==undefined)o[k]=lerp(a[k],b[k],t)});
+  ["ankA","ankB"].forEach(function(k){if(a[k]&&b[k])o[k]=[lerp(a[k][0],b[k][0],t),lerp(a[k][1],b[k][1],t)]});
+  return o;
+}
+var HOLD=950, MOVE=900, AR=["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+function arNum(n){return String(n).split("").map(function(d){return AR[+d]}).join("")}
+
+function mount(host,ex){
+  host.innerHTML='<div class="exanim">'+svgShell()+
+    '<div class="exphase"><span class="exnum" id="exnum">١</span><span id="excap"></span></div></div>'+
+    '<div class="row exctl"><button id="explay" class="alt sm">إيقاف مؤقت</button><button id="exslow" class="alt sm">سرعة ٠٫٥×</button><span class="sp"></span><small id="exhint">الرسم يتحرك بين الخطوات المرقّمة</small></div>';
+  var svg=host.querySelector("svg"),numEl=host.querySelector("#exnum"),capEl=host.querySelector("#excap");
+  var poses=ex.poses,steps=ex.steps,n=poses.length,playing=true,slow=false,acc=0,last=performance.now();
+  function segD(){return (HOLD+MOVE)*(slow?2:1)}
+  var lastRaf=0;
+  function step(now){
+    var dt=now-last;last=now;if(playing)acc+=dt;
+    var total=segD()*n, t=acc%total, seg=Math.floor(t/segD()), local=t-seg*segD();
+    var cur=seg, nxt=(seg+1)%n, hold=HOLD*(slow?2:1), move=MOVE*(slow?2:1), p, idx;
+    if(local<=hold){p=poses[cur];idx=cur}
+    else{var u=(local-hold)/move;p=mixPose(poses[cur],poses[nxt],ease(u));idx=u<0.55?cur:nxt}
+    draw(svg,p);
+    if(numEl.textContent!==arNum(idx+1)){
+      numEl.textContent=arNum(idx+1);capEl.textContent=steps[idx].h;
+      var els=host.querySelectorAll(".exstep");for(var i=0;i<els.length;i++){els[i].classList.toggle("on",i===idx)}
+    }
+  }
+  function frame(now){lastRaf=now;step(now);if(host.isConnected)requestAnimationFrame(frame)}
+  setInterval(function(){if(performance.now()-lastRaf>400)step(performance.now())},150);
+  numEl.textContent="١";capEl.textContent=steps[0].h;draw(svg,poses[0]);
+  host.querySelector("#explay").onclick=function(){playing=!playing;this.textContent=playing?"إيقاف مؤقت":"تشغيل"};
+  host.querySelector("#exslow").onclick=function(){slow=!slow;this.textContent=slow?"سرعة ١×":"سرعة ٠٫٥×"};
+  var els=host.querySelectorAll(".exstep");for(var i=0;i<els.length;i++){els[i].classList.toggle("on",i===0)}
+  requestAnimationFrame(frame);
+}
+
+window.SSU_ANIM={mount:mount,draw:draw,svgShell:svgShell,rig:rig};
+})();
+</script><script>/* تمارين عملية مرقّمة مع رسم متحرك لكل تمرين.
+   الأوضاع من إعداد التطبيق لتمثيل الحركة، وليست صورًا من مرجع.
+   لا نضع رابط فيديو إلا بعد التأكد من تشغيله ومطابقته؛ لا يوجد حاليًا. */
+(function(){
+var G=262;
+function base(o){
+  var p={hx:200,hy:168,t:0,ankA:[206,G],ankB:[194,G],au:8,al:4};
+  for(var k in o)p[k]=o[k];return p;
+}
+var EX=[
+{
+ id:"e01",lesson:"L10",ar:"القرفصاء",en:"Squat",focus:"الفخذ الأمامي والمؤخرة والجذع",
+ aim:"نمط الجلوس والوقوف مع ظهر محايد ووزن على منتصف القدم.",
+ steps:[
+  {h:"وقوف مستقيم",p:"القدمان بعرض الحوض، الوزن على منتصف القدم، والقفص الصدري فوق الحوض."},
+  {h:"ابدأ النزول بالورك",p:"ادفع الورك للخلف وأسفل مع ثني الركبتين معًا، والصدر مفتوح."},
+  {h:"أقصى عمق تتحكم فيه",p:"الركبة في اتجاه القدم، والظهر محايد، ولا يتقوّس أسفل الظهر."},
+  {h:"اصعد بدفع الأرض",p:"ادفع الأرض بالقدم كلها وامدد الورك والركبة معًا حتى الوقوف."}
+ ],
+ poses:[
+  base({}),
+  base({hy:186,t:14,ankA:[212,G],au:50,al:15}),
+  base({hy:204,t:24,ankA:[214,G],au:78,al:18}),
+  base({hy:186,t:14,ankA:[212,G],au:50,al:15})
+ ],
+ cue:"لو ارتفع الكعب أو لفت الركبة للداخل، قلّل العمق حتى يتحسن التحكم.",
+ mistakes:["انحناء أسفل الظهر في القاع.","انهيار الركبة للداخل.","رفع الكعب عن الأرض."]
+},
+{
+ id:"e02",lesson:"L08",ar:"الميل من الورك",en:"Hip Hinge",focus:"المؤخرة وأوتار الركبة ومثبتات العمود",
+ aim:"عزل حركة الورك عن حركة العمود الفقري، وهو أساس الرفع الآمن.",
+ steps:[
+  {h:"وقوف مع ظهر محايد",p:"القدمان بعرض الحوض، الركبة لينة قليلًا وليست مقفولة."},
+  {h:"ادفع الورك للخلف",p:"الحركة تبدأ من الورك للخلف لا من انحناء الظهر، والصدر ينزل مع ميل بسيط."},
+  {h:"أقصى ميل بظهر محايد",p:"توقف عند شد أوتار الركبة قبل أن يبدأ أسفل الظهر في الانحناء."},
+  {h:"ارجع بدفع الورك للأمام",p:"شد المؤخرة وأعد الورك للأمام حتى الوقوف دون تقويس زائد."}
+ ],
+ poses:[
+  base({t:2}),
+  base({hx:196,hy:176,t:30,au:12,al:6}),
+  base({hx:192,hy:184,t:58,au:16,al:8}),
+  base({hx:196,hy:176,t:30,au:12,al:6})
+ ],
+ cue:"لو حسّيت الحركة في أسفل الظهر بدل أوتار الركبة، قلّل المدى.",
+ mistakes:["تحويل التمرين إلى قرفصاء بثني ركبة كبير.","تقويس أسفل الظهر في القاع.","رفع الرأس للأمام بدل رقبة محايدة."]
+},
+{
+ id:"e03",lesson:"L10",ar:"الاندفاع الأمامي",en:"Forward Lunge",focus:"الفخذ والمؤخرة وتوازن الحوض",
+ aim:"نقل الوزن على ساق واحدة مع حوض ثابت واتجاه ركبة صحيح.",
+ steps:[
+  {h:"وقوف وثبات",p:"قف مستقيمًا، الحوض أفقي، والوزن على القدمين."},
+  {h:"خطوة أمامية",p:"خطوة كافية للأمام حتى تقترب الركبة الخلفية من الأرض عند النزول."},
+  {h:"انزل عموديًا",p:"انزل بالجسم لأسفل، الركبة الأمامية فوق منتصف القدم، والجذع منتصب."},
+  {h:"ادفع للرجوع",p:"ادفع بالقدم الأمامية وارجع للوقوف، ثم بدّل الساق."}
+ ],
+ poses:[
+  base({}),
+  base({hx:196,hy:186,t:4,ankA:[250,G],ankB:[148,256],au:10,al:6}),
+  base({hx:196,hy:200,t:6,ankA:[254,G],ankB:[142,250],au:14,al:8}),
+  base({hx:196,hy:186,t:4,ankA:[250,G],ankB:[148,256],au:10,al:6})
+ ],
+ cue:"الركبة الأمامية تميل للداخل = ضعف تحكم؛ قلّل المدى وابدأ أبطأ.",
+ mistakes:["خطوة قصيرة جدًا فتتقدم الركبة على الأصابع.","ميل الجذع للأمام.","انهيار الحوض للجانب."]
+},
+{
+ id:"e04",lesson:"L12",ar:"تمرين الضغط",en:"Push-up",focus:"الصدر والكتف والبطن",
+ aim:"دفع الجسم كوحدة واحدة مع جذع ثابت، واختبار نوع الانقباض.",
+ steps:[
+  {h:"وضع البداية",p:"الكفان تحت الكتفين، الجسم خط واحد من الكعب للرأس، والبطن مشدود."},
+  {h:"انزل بتحكم",p:"اثنِ الكوعين حتى يقترب الصدر من الأرض، والجسم يتحرك كقطعة واحدة."},
+  {h:"أدنى نقطة",p:"الكوعان للخلف بزاوية مريحة، والحوض لا يهبط ولا يرتفع."},
+  {h:"ادفع لأعلى",p:"ادفع الأرض حتى تعود للوضع الأول دون قفل الكوعين بعنف."}
+ ],
+ poses:[
+  base({hx:238,hy:227,t:58,ankA:[146,258],ankB:[158,254],au:0,al:0}),
+  base({hx:238,hy:237,t:58,ankA:[146,258],ankB:[158,254],au:-15,al:38}),
+  base({hx:238,hy:247,t:58,ankA:[146,258],ankB:[158,254],au:-30,al:75}),
+  base({hx:238,hy:237,t:58,ankA:[146,258],ankB:[158,254],au:-15,al:38})
+ ],
+ cue:"لو هبط الحوض، ضع الركبتين على الأرض وقلّل التكرارات بدل أن تفقد الوضع.",
+ mistakes:["هبوط الحوض أولًا.","فتح الكوعين ٩٠ درجة للجانب.","حبس النفس في النزول."]
+},
+{
+ id:"e05",lesson:"L11",ar:"جسر المؤخرة",en:"Glute Bridge",focus:"المؤخرة والجذع الخلفي",
+ aim:"شد المؤخرة مع ثبات البطن، تمرين آمن لأسفل الظهر.",
+ steps:[
+  {h:"استلقاء وثبات",p:"على الظهر، الركبتان مثنيتان والقدمان على الأرض، وأسفل الظهر ملامس للأرض."},
+  {h:"شد البطن أولًا",p:"شد البطن بلطف حتى يثبت الحوض قبل أي حركة."},
+  {h:"ارفع الحوض",p:"ادفع بالكعبين وارفع الحوض حتى يصبح الجسم من الكتف للركبة خطًا واحدًا."},
+  {h:"انزل بتحكم",p:"انزل ببطء حتى يلمس أسفل الظهر الأرض دون أن ترفع بأسفل الظهر."}
+ ],
+ poses:[
+  base({hx:206,hy:246,t:-112,ankA:[250,258],ankB:[262,258],au:-100,al:8}),
+  base({hx:206,hy:240,t:-114,ankA:[250,258],ankB:[262,258],au:-100,al:8}),
+  base({hx:206,hy:214,t:-118,ankA:[250,258],ankB:[262,258],au:-100,al:8}),
+  base({hx:206,hy:240,t:-114,ankA:[250,258],ankB:[262,258],au:-100,al:8})
+ ],
+ cue:"لو حسّيت الحركة في أسفل الظهر، ارفع أقل وشد المؤخرة أكثر.",
+ mistakes:["رفع الحوض بأسفل الظهر.","دفع بأطراف الأصابع بدل الكعب.","حبس النفس."]
+},
+{
+ id:"e06",lesson:"L10",ar:"رفع الكعب",en:"Calf Raise",focus:"السمانة والكاحل",
+ aim:"تقوية عضلة السمانة التي تتحمل الحمل في كل خطوة وجرية.",
+ steps:[
+  {h:"وقوف وثبات",p:"قف على قدميك، الوزن على منتصف القدم، والجسم مستقيم."},
+  {h:"ارفع الكعبين",p:"ارفع الكعبين لأعلى نقطة دون لف الكاحل للخارج."},
+  {h:"أعلى نقطة",p:"توقف لحظة في الأعلى والكاحل في خط مستقيم مع القدم."},
+  {h:"انزل ببطء",p:"انزل بتحكم حتى يلمس الكعب الأرض دون سقوط سريع."}
+ ],
+ poses:[
+  base({}),
+  base({hy:146,ankA:[206,238],ankB:[194,238]}),
+  base({hy:134,ankA:[206,226],ankB:[194,226]}),
+  base({hy:152,ankA:[206,244],ankB:[194,244]})
+ ],
+ cue:"لو التوت القدم للخارج، خفّف الارتفاع وابدأ بمدى أقل.",
+ mistakes:["القفز بدل الرفع المتحكم.","استخدام التأرجح لأخذ دفعة.","مدى صغير جدًا بلا توقف في الأعلى."]
+},
+{
+ id:"e07",lesson:"L09",ar:"السحب بالذراع",en:"Bent-over Row",focus:"ظهر الجسم والعضلة العاملة والمقابلة",
+ aim:"الفرق بين العضلة العاملة (الظهر) والمقابلة (الصدر) في نفس الحركة.",
+ steps:[
+  {h:"ثبات بانحناء",p:"انحنِ من الورك بظهر محايد، والذراع متدلية، والرقبة في خط الظهر."},
+  {h:"اسحب",p:"اسحب الكوع للخلف باتجاه الخاصرة مع شد لوح الكتف."},
+  {h:"أقصى سحب",p:"توقف عندما يقترب الكوع من الجسم، بدون لف الجذع."},
+  {h:"ارجع بتحكم",p:"أنزل الوزن ببطء حتى امتداد الذراع الكامل."}
+ ],
+ poses:[
+  base({hx:200,hy:172,t:58,ankA:[206,G],ankB:[194,G],au:-6,al:0}),
+  base({hx:200,hy:172,t:58,ankA:[206,G],ankB:[194,G],au:-26,al:52}),
+  base({hx:200,hy:172,t:58,ankA:[206,G],ankB:[194,G],au:-34,al:78}),
+  base({hx:200,hy:172,t:58,ankA:[206,G],ankB:[194,G],au:-6,al:0})
+ ],
+ cue:"لو لفّيت جسمك لسحب الوزن، خفّف الوزن.",
+ mistakes:["لف الجذع لأخذ دفعة.","رفع الكتفين ناحية الأذن.","تقويس أسفل الظهر."]
+},
+{
+ id:"e08",lesson:"L03",ar:"الرفع فوق الرأس",en:"Overhead Press",focus:"الكتف والذراع وحركة المفصل",
+ aim:"مثال واضح لحركة المفصل: مدّ وثني الكتف مع ثبات الجذع.",
+ steps:[
+  {h:"وضع البداية",p:"الذراعان مثنيتان واليدان عند الكتفين، والبطن مشدود والجذع ثابت."},
+  {h:"ادفع لأعلى",p:"امدد الكتف والكوع معًا وارفع اليدين لأعلى."},
+  {h:"أعلى نقطة",p:"الذراع مستقيمة فوق الكتف دون تقويس أسفل الظهر."},
+  {h:"انزل بتحكم",p:"أنزل اليدين بنفس المسار حتى تعود عند الكتفين."}
+ ],
+ poses:[
+  base({au:20,al:110}),
+  base({au:90,al:90}),
+  base({au:165,al:15}),
+  base({au:90,al:90})
+ ],
+ cue:"لو تقوّس أسفل الظهر عند الرفع، شد البطن وقلّل المدى.",
+ mistakes:["تقويس أسفل الظهر.","رفع الكتفين نحو الأذن.","رفع سريع بلا تحكم في النزول."]
+}
+];
+window.SSU_EX=EX;
+})();
+</script>
 <script>(function(){
 var C=SSU_COLLEGES,L=SSU_LESSONS,G=SSU_GLOSSARY,R=SSU_REFS;
 var KEY="ssu_db_v1";
@@ -3502,7 +3789,7 @@ function nextLesson(){
 function weekCount(){var w=Date.now()-7*864e5;var s={};DB.history.forEach(function(h){if(h.type==="complete"&&h.t>w)s[h.id]=1});return Object.keys(s).length}
 function stateLabel(s){return {"Draft":"مسودة","Needs Review":"بانتظار مراجعة مختص","Verified":"موثّق","Published":"منشور"}[s]||s}
 var app=document.getElementById("app"),nav=document.getElementById("nav");
-function setNav(k){nav.innerHTML=[["home","🏠","الرئيسية"],["colleges","🎓","الكليات"],["glossary","📖","القاموس"],["library","📚","المكتبة"],["me","👤","حسابي"]].map(function(x){return '<a href="#/'+x[0]+'" class="'+(k===x[0]?"on":"")+'"><b>'+x[1]+'</b>'+x[2]+'</a>'}).join("")}
+function setNav(k){nav.innerHTML=[["home","🏠","الرئيسية"],["colleges","🎓","الكليات"],["exercises","🏋","تمارين"],["glossary","📖","القاموس"],["library","📚","المكتبة"],["me","👤","حسابي"]].map(function(x){return '<a href="#/'+x[0]+'" class="'+(k===x[0]?"on":"")+'"><b>'+x[1]+'</b>'+x[2]+'</a>'}).join("")}
 function bar(p){return '<div class="bar"><i style="width:'+p+'%"></i></div>'}
 function enc(s){return '<span class="en">'+esc(s)+'</span>'}
 
@@ -3550,6 +3837,7 @@ function lessonPage(id){
   l.sections.forEach(function(s){h+='<div class="card sec"><h2>'+esc(s.h)+'</h2>'+s.p.map(function(p){return '<p>'+esc(p)+'</p>'}).join("")+'</div>'});
   if(l.diagram){h+='<div class="card"><h2>'+esc(l.diagram.title)+'</h2>'+l.diagram.svg+'<div class="sub" style="margin-top:8px">'+esc(l.diagram.caption)+'</div></div>'}
   if(l.steps&&l.steps.items){h+='<div class="card"><h2>'+esc(l.steps.title)+'</h2>'+l.steps.items.map(function(s){return '<div style="margin:10px 0"><b>'+esc(s.h)+'</b><p>'+esc(s.p)+'</p></div>'}).join("")+'</div>'}
+  var exl=exFor(l.id);if(exl.length){h+='<div class="card"><h2>تمارين هذا الدرس</h2>'+exl.map(function(e){return '<a class="card" href="#/exercise/'+e.id+'"><div class="row"><b>🤸 '+esc(e.ar)+'</b><span class="sp"></span><span class="pill g">رسم متحرك</span></div><div class="sub">'+esc(e.focus)+'</div></a>'}).join("")+'</div>'}
   h+='<div class="box"><b>الشرح المبسط للمبتدئ</b><p>'+esc(l.simple)+'</p></div>';
   h+='<div class="card"><h2>المصطلحات</h2>'+l.terms.map(function(t){var g=term(t);return g?'<div style="margin:8px 0"><b>'+esc(g.ar)+'</b> '+enc(g.en)+' <span class="pill">النطق: '+esc(g.pron)+'</span><div class="sub">'+esc(g.def)+'</div></div>':''}).join("")+'<small>النطق بالعربية تقريبي.</small></div>';
   h+='<div class="card"><h2>أمثلة تطبيقية</h2>'+l.examples.map(function(e){return '<p><b>'+esc(e.t)+':</b> '+esc(e.x)+'</p>'}).join("")+'</div>';
@@ -3619,6 +3907,32 @@ function me(){
   document.getElementById("exp").onclick=function(){var t=JSON.stringify(DB,null,1);var a=document.createElement("a");a.href="data:application/json;charset=utf-8,"+encodeURIComponent(t);a.download="ssu-data.json";a.click()};
   document.getElementById("rst").onclick=function(){if(confirm("مسح كل التقدم والملاحظات؟")){DB=emptyDB();save();me()}}}
 
+
+function exList(){return window.SSU_EX||[]}
+function exFor(lid){return exList().filter(function(e){return e.lesson===lid})}
+function exercises(){
+  setNav("exercises");var X=exList();
+  var h='<h1>تمارين عملية</h1><div class="card"><div class="sub">كل تمرين هنا مرقّم بخطوات، ومعه رسم متحرك داخل التطبيق يتحرك بين الخطوات. كل شيء يعمل دون اتصال.</div></div>';
+  h+='<div class="card warn"><small>الرسوم من إعداد التطبيق لتوضيح الحركة، وليست صورًا من مرجع. لا يوجد رابط فيديو لأي تمرين: لم نتأكد من تشغيل فيديو ومطابقته، ولا نضع روابط غير مؤكدة.</small></div>';
+  X.forEach(function(e){var l=lesson(e.lesson);h+='<a class="card" href="#/exercise/'+e.id+'"><div class="row"><b>'+esc(e.ar)+'</b><span class="sp"></span><span class="pill g">'+e.steps.length+' خطوات</span></div><div class="sub">'+esc(e.focus)+' · الدرس: '+esc(l?l.ar:e.lesson)+'</div></a>'});
+  app.innerHTML=h;
+}
+function exercisePage(id){
+  setNav("exercises");var X=exList(),e=null;
+  X.forEach(function(x){if(x.id===id)e=x});
+  if(!e)return notFound();
+  var l=lesson(e.lesson),i=X.indexOf(e),pv=X[i-1],nx=X[i+1];
+  var h='<a href="#/exercises" class="sub">← التمارين</a><h1>'+esc(e.ar)+'</h1>'+enc(e.en)+'<div class="row" style="flex-wrap:wrap;margin:8px 0"><span class="pill">'+esc(e.focus)+'</span><span class="pill g">'+e.steps.length+' خطوات</span></div>';
+  h+='<div class="card"><h2>الحركة خطوة بخطوة</h2><div id="exanim"></div><div class="sub" style="margin-top:6px">الرسم من إعداد التطبيق: يمثّل الحركة ولا يُغني عن مدرب يشاهدك.</div></div>';
+  h+='<div class="card"><h2>الخطوات</h2>'+e.steps.map(function(s,k){return '<div class="exstep" data-k="'+k+'"><div class="row"><span class="exn">'+(k+1)+'</span><b>'+esc(s.h)+'</b></div><p>'+esc(s.p)+'</p></div>'}).join("")+'</div>';
+  h+='<div class="box"><b>الهدف</b><p>'+esc(e.aim)+'</p><p class="sub">'+esc(e.cue)+'</p></div>';
+  h+='<div class="card"><h2>أخطاء شائعة</h2><ul>'+e.mistakes.map(function(m){return '<li>'+esc(m)+'</li>'}).join("")+'</ul></div>';
+  if(l)h+='<a class="card" href="#/lesson/'+l.id+'"><span class="tag">الدرس المرتبط</span><b>'+esc(l.ar)+'</b></a>';
+  h+='<div class="row" style="margin-top:14px">'+(pv?'<a class="btn alt" href="#/exercise/'+pv.id+'">السابق</a>':'')+'<span class="sp"></span>'+(nx?'<a class="btn" href="#/exercise/'+nx.id+'">التالي</a>':'')+'</div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  if(window.SSU_ANIM)window.SSU_ANIM.mount(document.getElementById("exanim"),e);
+}
+
 function status(){
   setNav("me");
   var tot=C.reduce(function(a,c){return a+c.topics.length},0);
@@ -3628,7 +3942,7 @@ function status(){
   '<div class="card"><h2>المصادر</h2>كل المراجع الحالية من كتاب OpenStax «Anatomy and Physiology 2e» ('+Object.keys(SSU_REFS).length+' صفحة فُتحت وقُرئت). لم تتم مراجعة الدروس بواسطة مختص بشري، لذا حالتها «بانتظار مراجعة» وليست «موثّق».</div>';}
 function notFound(){app.innerHTML='<div class="card">الصفحة غير موجودة. <a href="#/home" style="color:var(--gold)">الرئيسية</a></div>';setNav("home")}
 function route(){var p=(location.hash||"#/home").replace(/^#\/?/,"").split("/");var a=p[0]||"home",b=p[1];
-  try{({home:home,colleges:colleges,college:function(){collegePage(b)},lesson:function(){lessonPage(b)},quiz:function(){quizPage(b)},glossary:function(){glossary(b)},library:library,me:me,status:status}[a]||notFound)()}catch(e){app.innerHTML='<div class="card warn">حدث خطأ: '+esc(e.message)+'</div>'}}
+  try{({home:home,colleges:colleges,college:function(){collegePage(b)},lesson:function(){lessonPage(b)},quiz:function(){quizPage(b)},glossary:function(){glossary(b)},library:library,me:me,status:status,exercises:exercises,exercise:function(){exercisePage(b)}}[a]||notFound)()}catch(e){app.innerHTML='<div class="card warn">حدث خطأ: '+esc(e.message)+'</div>'}}
 window.addEventListener("hashchange",route);route();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
